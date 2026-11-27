@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: study-deck
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/studydeck
+    username: studydeck
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    
