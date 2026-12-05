@@ -5,6 +5,7 @@ import com.ggojae.study_deck.category.domain.service.CategoryValidator;
 import com.ggojae.study_deck.category.repository.CategoryRepository;
 import com.ggojae.study_deck.category.service.dto.CategoryResponse;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,9 +30,7 @@ public class CategoryService {
 
 
     public CategoryResponse readCategory(long id) {
-        Category category = repository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("해당 카테고리를 찾을 수 없습니다.")
-        );
+        Category category = findCategoryOrThrow(id);
 
         return new CategoryResponse(category.getId(), category.getName());
     }
@@ -48,17 +47,27 @@ public class CategoryService {
 
     @Transactional
     public void updateCategory(long id, String name) {
-        Category category = repository.findById(id)
-                .orElseThrow(() ->
-                    new IllegalArgumentException(
-                            "해당 카테고리를 찾을 수 없습니다."
-                    )
-                );
+        Category category = findCategoryOrThrow(id);
 
         validator.validateUniqueName(id, name);
 
         category.updateName(name);
-
     }
 
+
+    @Transactional
+    public void deleteCategory(long id) {
+        Category category = findCategoryOrThrow(id);
+
+        validator.validateDelete(id);
+
+        repository.delete(category);
+    }
+
+
+    private @NonNull Category findCategoryOrThrow(long id) {
+        return repository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("해당 카테고리를 찾을 수 없습니다.")
+        );
+    }
 }
