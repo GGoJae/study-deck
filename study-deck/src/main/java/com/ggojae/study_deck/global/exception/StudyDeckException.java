@@ -8,7 +8,12 @@ public class StudyDeckException extends RuntimeException{
     private final ErrorCode errorCode;
 
     public StudyDeckException(ErrorCode errorCode) {
-        super(errorCode.message());
+        this(errorCode, errorCode.message());
+    }
+
+    public StudyDeckException(ErrorCode errorCode, String message) {
+        super(message);
         this.errorCode = errorCode;
     }
+
 }

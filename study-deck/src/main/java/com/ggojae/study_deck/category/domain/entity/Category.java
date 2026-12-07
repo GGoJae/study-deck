@@ -1,5 +1,7 @@
 package com.ggojae.study_deck.category.domain.entity;
 
+import com.ggojae.study_deck.category.exception.CategoryErrorCode;
+import com.ggojae.study_deck.global.exception.StudyDeckException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -37,14 +39,16 @@ public class Category {
 
     private static void validateName(String name) {
         if (!StringUtils.hasText(name)) {
-            throw new IllegalArgumentException(
+            throw new StudyDeckException(
+                    CategoryErrorCode.CATEGORY_NAME_INVALID,
                     "카테고리 이름은 비어 있을 수 없습니다."
             );
         }
 
         if (name.length() > MAX_NAME_LENGTH) {
-            throw new IllegalArgumentException(
-                    "카테고리 이름이 최대 길이를 초과했습니다."
+            throw new StudyDeckException(
+                    CategoryErrorCode.CATEGORY_NAME_INVALID,
+                    "카테고리 이름은 " + MAX_NAME_LENGTH + "자 이하여야 합니다."
             );
         }
     }
