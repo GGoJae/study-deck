@@ -2,8 +2,10 @@ package com.ggojae.study_deck.category.service;
 
 import com.ggojae.study_deck.category.domain.entity.Category;
 import com.ggojae.study_deck.category.domain.service.CategoryValidator;
+import com.ggojae.study_deck.category.exception.CategoryErrorCode;
 import com.ggojae.study_deck.category.repository.CategoryRepository;
 import com.ggojae.study_deck.category.service.dto.CategoryResponse;
+import com.ggojae.study_deck.global.exception.StudyDeckException;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
@@ -67,7 +69,7 @@ public class CategoryService {
 
     private @NonNull Category findCategoryOrThrow(long id) {
         return repository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("해당 카테고리를 찾을 수 없습니다.")
+                () -> new StudyDeckException(CategoryErrorCode.CATEGORY_NOT_FOUND)
         );
     }
 }
