@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${STUDYDECK_PROD_DB_URL}
+    username: ${STUDYDECK_PROD_DB_USERNAME}
+    password: ${STUDYDECK_PROD_DB_PASSWORD}

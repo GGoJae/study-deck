@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/studydeck
+    username: studydeck
+    password: ${POSTGRES_PASSWORD}

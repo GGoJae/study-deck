@@ -2,11 +2,6 @@ spring:
   application:
     name: study-deck
 
-  datasource:
-    url: jdbc:postgresql://localhost:5432/studydeck
-    username: studydeck
-    password: ${POSTGRES_PASSWORD}
-
   jpa:
     open-in-view: false
     hibernate:
