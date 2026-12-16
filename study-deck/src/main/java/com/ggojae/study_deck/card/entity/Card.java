@@ -1,6 +1,6 @@
 package com.ggojae.study_deck.card.entity;
 
-import com.ggojae.study_deck.subcategory.entity.Subcategory;
+import com.ggojae.study_deck.subcategory.domain.entity.Subcategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

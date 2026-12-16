@@ -2,6 +2,7 @@ package com.ggojae.study_deck.global.exception;
 
 import com.ggojae.study_deck.category.exception.CategoryErrorCode;
 import com.ggojae.study_deck.global.response.ApiErrorResponse;
+import com.ggojae.study_deck.subcategory.exception.SubcategoryErrorCode;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -49,6 +50,13 @@ public class GlobalExceptionHandler {
                     .body(new ApiErrorResponse(error.code(), error.message()));
         }
 
+        if (isSubcategoryNameDuplicate(ex)) {
+            SubcategoryErrorCode error = SubcategoryErrorCode.SUBCATEGORY_NAME_DUPLICATED;
+
+            return ResponseEntity.status(error.status())
+                    .body(new ApiErrorResponse(error.code(), error.message()));
+        }
+
         return ResponseEntity.internalServerError()
                 .body(new ApiErrorResponse("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다."));
     }
@@ -58,6 +66,16 @@ public class GlobalExceptionHandler {
             if (cause instanceof ConstraintViolationException violation) {
                 return "23505".equals(violation.getSQLState())
                         && "uk_category_name".equals(violation.getConstraintName());
+            }
+        }
+        return false;
+    }
+
+    private boolean isSubcategoryNameDuplicate(DataIntegrityViolationException ex) {
+        for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation) {
+                return "23505".equals(violation.getSQLState())
+                        && "uk_subcategory_category_name".equals(violation.getConstraintName());
             }
         }
         return false;

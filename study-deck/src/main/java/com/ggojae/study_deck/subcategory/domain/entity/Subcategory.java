@@ -1,4 +1,4 @@
-package com.ggojae.study_deck.subcategory.entity;
+package com.ggojae.study_deck.subcategory.domain.entity;
 
 import com.ggojae.study_deck.category.domain.entity.Category;
 import com.ggojae.study_deck.global.exception.StudyDeckException;
