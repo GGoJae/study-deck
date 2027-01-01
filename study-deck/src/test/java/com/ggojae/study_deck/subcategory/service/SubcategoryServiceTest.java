@@ -1,6 +1,7 @@
 package com.ggojae.study_deck.subcategory.service;
 
 import com.ggojae.study_deck.category.domain.entity.Category;
+import com.ggojae.study_deck.category.exception.CategoryErrorCode;
 import com.ggojae.study_deck.category.repository.CategoryRepository;
 import com.ggojae.study_deck.global.exception.StudyDeckException;
 import com.ggojae.study_deck.subcategory.domain.entity.Subcategory;
@@ -133,6 +134,57 @@ class SubcategoryServiceTest {
         assertThat(subcategory.getName()).isEqualTo(originalName);
     }
 
+
+    @Test
+    @DisplayName("대상 카테고리가 없으면 기존 부모를 유지한다.")
+    void keepsOriginalParentWhenTargetCategoryMissing() {
+        // given
+        long subcategoryId = 10L;
+        long targetCategoryId = 100L;
+        Category originalParent = Category.create("Java");
+        Subcategory subcategory = Subcategory.create(originalParent, "기초");
+
+        given(repository.findById(subcategoryId)).willReturn(Optional.of(subcategory));
+        given(categoryRepository.findById(targetCategoryId)).willReturn(Optional.empty());
+
+        // when
+        StudyDeckException ex = Assertions.assertThrows(
+                StudyDeckException.class,
+                () -> service.moveToCategory(subcategoryId, targetCategoryId)
+        );
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(CATEGORY_NOT_FOUND);
+        assertThat(subcategory.getCategory()).isSameAs(originalParent);
+    }
+
+
+    @Test
+    @DisplayName("대상 카테고리에 같은 이름의 서브카테고리가 있으면 기존 부모를 유지한다.")
+    void keepsOriginalParentWhenTargetAlreadyHasSameName() {
+        // given
+        long subcategoryId = 10L;
+        long targetCategoryId = 100L;
+
+        Category originalParent = Category.create("Java");
+        Category target = Category.create("Spring");
+        Subcategory subcategory = Subcategory.create(originalParent, "기초");
+
+        given(repository.findById(subcategoryId)).willReturn(Optional.of(subcategory));
+        given(categoryRepository.findById(targetCategoryId)).willReturn(Optional.of(target));
+        willThrow(new StudyDeckException(SUBCATEGORY_NAME_DUPLICATED))
+                .given(validator).validateUniqueName(targetCategoryId, "기초", subcategoryId);
+
+        // when
+        StudyDeckException ex = Assertions.assertThrows(
+                StudyDeckException.class,
+                () -> service.moveToCategory(subcategoryId, targetCategoryId)
+        );
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(SUBCATEGORY_NAME_DUPLICATED);
+        assertThat(subcategory.getCategory()).isSameAs(originalParent);
+    }
 
 
 
